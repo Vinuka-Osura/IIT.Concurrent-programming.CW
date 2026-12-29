@@ -1,4 +1,4 @@
-﻿package com.northbridge.booking;
+package com.northbridge.booking;
 
 import java.util.Map;
 import java.util.TreeMap;
@@ -14,7 +14,7 @@ public class BookingStats {
     private final ConcurrentHashMap<String, LongAdder> failureReasons = new ConcurrentHashMap<>();
 
     //Methods
-    public void recordSuccessfulBookings() {
+    public void recordSuccessfulBooking() {
         successfulBookings.increment();
     }
 
@@ -22,7 +22,7 @@ public class BookingStats {
         failedBookings.increment();
         failureReasons.computeIfAbsent(
                 failedReason,
-                key -> new LongAdder()
+                ignoredKey  -> new LongAdder()
         ).increment();
     }
 

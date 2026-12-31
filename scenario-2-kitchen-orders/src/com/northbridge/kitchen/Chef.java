@@ -55,10 +55,10 @@ public class Chef implements Runnable {
     public void run() {
 
         boolean interrupted = false;
-        // Tell com.northbridge.kitchen.ShiftManager that this chef has started
+        // Tell ShiftManager that this chef has started
         readySignal.countDown();
 
-        // Wait until com.northbridge.kitchen.ShiftManager releases the team
+        // Wait until ShiftManager releases the team
         while (true) {
             try {
                 startGate.await();
@@ -72,14 +72,11 @@ public class Chef implements Runnable {
 
         try {
             while (onShift || (drainQueueOnExit && !stationQueue.isEmpty())) {
-
                 Order order;
 
                 // Wait for an order, but periodically check shift status
                 try {
-
                     order = stationQueue.poll(KitchenConfig.CHEF_POLL_INTERVAL_MS, TimeUnit.MILLISECONDS);
-
                 } catch (InterruptedException e) {
                     // Do not abandon a shift because of an interruption
                     interrupted = true;
@@ -103,7 +100,6 @@ public class Chef implements Runnable {
                 kitchenStats.recordCompletedOrder(order);
                 log("completed order #" + order.getOrderId() + " (" + cookingMinutes + " simulated minutes)");
             }
-
         } finally {
             log("finished shift");
             if (interrupted) {
@@ -114,19 +110,16 @@ public class Chef implements Runnable {
 
     // Finish the simulated cooking duration despite an interruption
     private boolean sleepUninterruptedly(long durationMs) {
-
         long remainingNanos = TimeUnit.MILLISECONDS.toNanos(durationMs);
         boolean interrupted = false;
+
         while (remainingNanos > 0) {
-
             long beforeSleep = System.nanoTime();
-
             try {
                 TimeUnit.NANOSECONDS.sleep(remainingNanos);
             } catch (InterruptedException e) {
                 interrupted = true;
             }
-
             long elapsed = System.nanoTime() - beforeSleep;
             remainingNanos = Math.max(0, remainingNanos - elapsed);
         }

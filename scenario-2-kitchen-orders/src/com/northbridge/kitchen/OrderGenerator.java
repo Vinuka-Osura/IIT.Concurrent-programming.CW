@@ -8,9 +8,11 @@ import java.util.concurrent.ThreadLocalRandom;
 public class OrderGenerator implements Runnable {
 
     private static final Station[] STATIONS = Station.values();
+
     private final Map<Station, BlockingQueue<Order>> stationQueues;
     private final KitchenStats kitchenStats;
     private final boolean displayOrderArrivals;
+
     private volatile boolean running = true;
     private long nextOrderId = 1;
 
@@ -24,7 +26,6 @@ public class OrderGenerator implements Runnable {
         this.displayOrderArrivals = displayOrderArrivals;
 
         for (Station station : Station.values()) {
-
             if (!this.stationQueues.containsKey(station)) {
                 throw new IllegalArgumentException("Missing queue for station: " + station);
             }
@@ -53,6 +54,7 @@ public class OrderGenerator implements Runnable {
                 // Create a new order.
                 Order order = new Order(nextOrderId++, station);
                 kitchenStats.recordGeneratedOrder();
+
                 // Attempt to insert the order into its station queue.
                 BlockingQueue<Order> stationQueue = stationQueues.get(station);
                 boolean accepted = stationQueue.offer(order);
@@ -62,13 +64,12 @@ public class OrderGenerator implements Runnable {
                     if (displayOrderArrivals) {
                         System.out.println("[NEW ORDER] #" + order.getOrderId() + " - " + station + " order accepted.");
                     }
-
                 } else {
-
                     kitchenStats.recordRejectedOrder(station);
-                    // Notify the customer about the rejected order.
+                    // Notify rejected order. (to customer)
                     System.out.println("[ORDER REJECTED] #" + order.getOrderId() + " - " + station + " station queue is full.");
                 }
+
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 break;

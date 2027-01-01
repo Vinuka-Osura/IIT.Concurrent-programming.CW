@@ -55,7 +55,7 @@ public class BookingStats {
 
         System.out.printf("Success Rate             : %.2f%%%n", successRate);
         System.out.printf("Total Execution Time     : %.2f seconds%n", elapsedSeconds);
-        System.out.printf("Throughput               : %.2f bookings/second%n", throughput);
+        System.out.printf("Throughput               : %.2f bookings per second%n", throughput);
 
         if (!failureReasons.isEmpty()) {
 

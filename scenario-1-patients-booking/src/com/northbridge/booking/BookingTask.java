@@ -48,7 +48,7 @@ public class BookingTask implements Runnable {
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            bookingStats.recordFailedBookings("Interrupted before appointment reservation : " + e.getMessage());
+            bookingStats.recordFailedBookings("Interrupted before appointment reservation");
             log("[FAILED] " + patientId + " - Booking interrupted");
             return;
 

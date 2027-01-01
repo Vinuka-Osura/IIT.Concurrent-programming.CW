@@ -58,7 +58,7 @@ public class NewBookingSystem {
 
         long elapsedTime = System.nanoTime() - startTime;
 
-        bookingStats.displayResults(elapsedTime);
+        bookingStats.displayFinalResults(elapsedTime);
 
         System.out.println("\nBooking system processing complete. Have a nice Day");
     }

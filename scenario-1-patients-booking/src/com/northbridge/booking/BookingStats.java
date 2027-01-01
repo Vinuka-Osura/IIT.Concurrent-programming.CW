@@ -30,7 +30,7 @@ public class BookingStats {
         notificationFailures.increment();
     }
 
-    public void displayResults(long elapsedTime) {
+    public void displayFinalResults(long elapsedTime) {
         long successful = successfulBookings.sum();
         long failed = failedBookings.sum();
         long total = successful + failed;

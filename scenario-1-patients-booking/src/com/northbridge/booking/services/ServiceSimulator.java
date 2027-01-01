@@ -18,9 +18,7 @@ public class ServiceSimulator {
         Thread.sleep(delay);
 
         if (ThreadLocalRandom .current().nextInt(100) < FAILURE_RATE_PERCENT) {
-            throw new IllegalStateException(
-                    serviceName + " service unavailable"
-            );
+            throw new IllegalStateException(serviceName + " service unavailable");
         }
     }
 }

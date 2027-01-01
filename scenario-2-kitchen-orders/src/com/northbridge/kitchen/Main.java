@@ -72,7 +72,7 @@ public class Main {
         }
     }
 
-    private static void runKitchen(int plannedHandovers, boolean displayActivity) {
+    private static void runKitchen(int handoverCount, boolean displayActivity) {
         Map<Station, BlockingQueue<Order>> stationQueues = createStationQueues();
         KitchenStats kitchenStats = new KitchenStats();
 
@@ -88,13 +88,13 @@ public class Main {
                 stationQueues,
                 kitchenStats,
                 KitchenConfig.SHIFT_DURATION_MS,
-                plannedHandovers,
+                handoverCount,
                 displayActivity
         );
 
         long expectedDuration = Math.multiplyExact(
                 KitchenConfig.SHIFT_DURATION_MS,
-                (long) plannedHandovers
+                (long) handoverCount
         );
         long waitTimeout = Math.addExact(
                 expectedDuration,
@@ -111,7 +111,7 @@ public class Main {
         System.out.println("Active chefs per shift : 3");
         System.out.println("Simulated shift length : 12 hours");
         System.out.println("Real shift duration    : " + KitchenConfig.SHIFT_DURATION_MS + " ms");
-        System.out.println("Planned handovers      : " + plannedHandovers);
+        System.out.println("Planned handovers      : " + handoverCount);
         System.out.println("Queue capacity/station : " + KitchenConfig.QUEUE_CAPACITY);
         System.out.println("Activity output        : " + displayActivity);
         System.out.println("----------------------------------------");

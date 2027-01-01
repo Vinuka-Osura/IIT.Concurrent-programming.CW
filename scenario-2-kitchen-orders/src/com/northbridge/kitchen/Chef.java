@@ -88,6 +88,7 @@ public class Chef implements Runnable {
                 }
                 // An order has been taken for preparation
                 kitchenStats.recordOrderStarted();
+                log("started " + order.getStation() + " order #" + order.getOrderId());
 
                 long cookingMinutes = ThreadLocalRandom.current().nextLong(
                         KitchenConfig.MIN_COOKING_MINUTES,

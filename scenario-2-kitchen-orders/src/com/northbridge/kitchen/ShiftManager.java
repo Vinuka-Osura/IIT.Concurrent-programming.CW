@@ -20,7 +20,7 @@ public class ShiftManager {
     private final KitchenStats kitchenStats;
     private final long shiftDurationMillis;
     private final boolean displayChefActivity;
-    private final CountDownLatch plannedHandoversCompleted;
+    private final CountDownLatch handoverCountComplete;
 
 
     private final ScheduledExecutorService scheduler;
@@ -49,7 +49,7 @@ public class ShiftManager {
 
         this.shiftDurationMillis = shiftDurationMillis;
         this.displayChefActivity = displayChefActivity;
-        this.plannedHandoversCompleted = new CountDownLatch(plannedHandovers);
+        this.handoverCountComplete = new CountDownLatch(plannedHandovers);
 
         // Create an immutable mapping of the shared station queues
         EnumMap<Station, BlockingQueue<Order>> queueCopy = new EnumMap<>(Station.class);
@@ -67,7 +67,7 @@ public class ShiftManager {
 
     // Start the initial day shift and schedule automatic rotations
     public void start() {
-        boolean interrupted = false;
+        boolean interrupted;
 
         synchronized (lifecycleLock) {
             if (running) {
@@ -134,52 +134,57 @@ public class ShiftManager {
 
     // Perform a scheduled shift rotation
     private void rotateSafely() {
-        boolean interrupted = false;
+        try {
+            boolean interrupted = false;
 
-        synchronized (lifecycleLock) {
-            if (!running || activeTeam == null) {
-                return;
+            synchronized (lifecycleLock) {
+                if (!running || activeTeam == null) {
+                    return;
+                }
+
+                String nextShift = activeTeam.shiftName.equals("DAY")
+                        ? "NIGHT"
+                        : "DAY";
+                System.out.println("\n[SHIFT] Preparing incoming " + nextShift + " team.");
+
+                // 1. Prepare the incoming team
+                ChefTeam incomingTeam = createTeam(nextShift);
+                interrupted |= incomingTeam.interruptedWhileStarting;
+
+                // 2. Ask the outgoing team to finish
+                ChefTeam outgoingTeam = activeTeam;
+                outgoingTeam.requestShiftEnd();
+
+                // 3. Wait for all outgoing chefs
+                interrupted |= outgoingTeam.joinAllUninterruptedly();
+
+                // 4. Release the incoming team
+                incomingTeam.releaseStartGate();
+                activeTeam = incomingTeam;
+
+                System.out.println("[SHIFT] HANDOVER COMPLETE - " + nextShift + " team active.");
+                printQueueSizes();
+
+                // This is for the demonstration purposes (set how many shifts
+                handoverCountComplete.countDown();
+                if (handoverCountComplete.getCount() == 0 && rotationTask != null) {
+                    // Stop future rotations once the requested demonstration is complete.
+                    rotationTask.cancel(false);
+                }
+
             }
 
-            String nextShift = activeTeam.shiftName.equals("DAY")
-                    ? "NIGHT"
-                    : "DAY";
-            System.out.println("\n[SHIFT] Preparing incoming " + nextShift + " team.");
-
-            // 1. Prepare the incoming team
-            ChefTeam incomingTeam = createTeam(nextShift);
-            interrupted |= incomingTeam.interruptedWhileStarting;
-
-            // 2. Ask the outgoing team to finish
-            ChefTeam outgoingTeam = activeTeam;
-            outgoingTeam.requestShiftEnd();
-
-            // 3. Wait for all outgoing chefs
-            interrupted |= outgoingTeam.joinAllUninterruptedly();
-
-            // 4. Release the incoming team
-            incomingTeam.releaseStartGate();
-            activeTeam = incomingTeam;
-
-            System.out.println("[SHIFT] HANDOVER COMPLETE - " + nextShift + " team active.");
-            printQueueSizes();
-
-            plannedHandoversCompleted.countDown();
-            if (plannedHandoversCompleted.getCount() == 0 && rotationTask != null) {
-                // Stop future rotations once the requested demonstration is complete.
-                rotationTask.cancel(false);
+            if (interrupted) {
+                Thread.currentThread().interrupt();
             }
-
-        }
-
-        if (interrupted) {
-            Thread.currentThread().interrupt();
+        } catch (RuntimeException e) {
+            System.out.println("[SHIFT] Rotation failed: " + e);
         }
     }
 
     public boolean awaitPlannedHandovers(long timeout, TimeUnit unit)
             throws InterruptedException {
-        return plannedHandoversCompleted.await(timeout, unit);
+        return handoverCountComplete.await(timeout, unit);
     }
 
     // Kitchen shutdown

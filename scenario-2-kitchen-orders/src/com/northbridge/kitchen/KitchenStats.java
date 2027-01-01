@@ -107,6 +107,7 @@ public class KitchenStats {
         System.out.printf("Average Time to Ready : %.2f simulated minutes%n", averageReadyTimeMinutes);
         System.out.printf("Ready Within 15 Minutes : %.2f%%%n", onTimePercentage);
         System.out.println("Required Target          : 95%");
+        System.out.println("Target Met               : " + (onTimePercentage >= 95.0 ? "YES" : "NO"));
 
         boolean generationCorrect = generated == accepted + rejected;
         boolean processingCorrect = accepted == completed + queued + inProgress;

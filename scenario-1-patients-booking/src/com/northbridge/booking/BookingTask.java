@@ -49,42 +49,40 @@ public class BookingTask implements Runnable {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             bookingStats.recordFailedBookings("Interrupted before appointment reservation : " + e.getMessage());
-            displayResult("[FAILED] " + patientId + " - Booking interrupted");
+            log("[FAILED] " + patientId + " - Booking interrupted");
             return;
 
         } catch (RuntimeException e) {
             String reason = getErrorMessage(e);
             bookingStats.recordFailedBookings(reason);
-            displayResult("[FAILED] " + patientId + " - " + reason);
+            log("[FAILED] " + patientId + " - " + reason);
             return;
         }
 
         // 2: Send appointment confirmation
         try {
             notificationService.sendConfirmation(patientId, appointmentReference);
-            displayResult("[SUCCESS] " + patientId + " - Appointment: " + appointmentReference + " - Confirmation sent");
+            log("[SUCCESS] " + patientId + " - Appointment: " + appointmentReference + " - Confirmation sent");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             bookingStats.recordNotificationFailure();
-            displayResult("[BOOKED - NOTIFICATION FAILED] " + patientId + " - Confirmation interrupted");
+            log("[BOOKED - NOTIFICATION FAILED] " + patientId + " - Confirmation interrupted");
 
         } catch (RuntimeException e) {
             bookingStats.recordNotificationFailure();
-            displayResult("[BOOKED - NOTIFICATION FAILED] " + patientId+ " - " + getErrorMessage(e));
+            log("[BOOKED - NOTIFICATION FAILED] " + patientId+ " - " + getErrorMessage(e));
         }
     }
 
     // Helper Methods
     private String getErrorMessage(RuntimeException e) {
-
         return e.getMessage() == null
                 ? e.getClass().getSimpleName()
                 : e.getMessage();
     }
 
-    private void displayResult(String message) {
-
+    private void log(String message) {
         if (displayIndResults) {
             System.out.println(message);
         }

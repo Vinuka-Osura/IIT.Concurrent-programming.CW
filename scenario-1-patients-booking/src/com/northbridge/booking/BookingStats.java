@@ -52,8 +52,9 @@ public class BookingStats {
         System.out.println("Successful Bookings      : " + successful);
         System.out.println("Failed Bookings          : " + failed);
         System.out.println("Notification Failures    : " + notificationFailures.sum());
+        System.out.println("Total Failed             : " + (failed + notificationFailures.sum()));
 
-        System.out.printf("Success Rate             : %.2f%%%n", successRate);
+        System.out.printf("Success Rate (APT)       : %.2f%%%n", successRate);
         System.out.printf("Total Execution Time     : %.2f seconds%n", elapsedSeconds);
         System.out.printf("Throughput               : %.2f bookings per second%n", throughput);
 

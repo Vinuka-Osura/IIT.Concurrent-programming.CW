@@ -45,6 +45,7 @@ public class BookingTask implements Runnable {
             }
 
             bookingStats.recordSuccessfulBooking();
+            log("[APT SUCCESS] " + patientId + " - Appointment: " + appointmentReference + " - Waiting to Notify");
 
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
